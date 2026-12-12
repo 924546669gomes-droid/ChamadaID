@@ -1,0 +1,39 @@
+name: Compilar APK
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar projeto
+        run: |
+          if [ -f ChamadaID-projeto.zip ]; then
+            mkdir proj && unzip -q ChamadaID-projeto.zip -d proj
+            echo "PROJ=proj" >> "$GITHUB_ENV"
+          else
+            echo "PROJ=." >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Compilar APK de debug
+        run: |
+          cd "$PROJ"
+          gradle assembleDebug --no-daemon
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ChamadaID-debug-apk
+          path: '**/outputs/apk/debug/app-debug.apk'
